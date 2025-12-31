@@ -1,0 +1,177 @@
+<!doctype html><html lang=zh-cn dir=ltr><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=description content="本文详细介绍了 Vue 项目构建后的 Nginx 部署流程，涵盖 Nginx 核心配置、前端路由模式、环境变量管理以及 Windows 环境下的常用操作命令。"><title>Vue 项目 Nginx 生产环境部署与配置全指南</title><link rel=canonical href=https://changxiangyu.cn/p/vue-%E9%A1%B9%E7%9B%AE-nginx-%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E9%83%A8%E7%BD%B2%E4%B8%8E%E9%85%8D%E7%BD%AE%E5%85%A8%E6%8C%87%E5%8D%97/><link rel=stylesheet href=/scss/style.min.ac77dcf8b111b51da39a92990f431923f210f3876d85798a2125667f96dc33a4.css><meta property="og:title" content="Vue 项目 Nginx 生产环境部署与配置全指南"><meta property="og:description" content="本文详细介绍了 Vue 项目构建后的 Nginx 部署流程，涵盖 Nginx 核心配置、前端路由模式、环境变量管理以及 Windows 环境下的常用操作命令。"><meta property="og:url" content="https://changxiangyu.cn/p/vue-%E9%A1%B9%E7%9B%AE-nginx-%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E9%83%A8%E7%BD%B2%E4%B8%8E%E9%85%8D%E7%BD%AE%E5%85%A8%E6%8C%87%E5%8D%97/"><meta property="og:site_name" content="我的空间"><meta property="og:type" content="article"><meta property="article:section" content="Post"><meta property="article:tag" content="Nginx"><meta property="article:tag" content="Vue.js"><meta property="article:tag" content="Vite"><meta property="article:tag" content="Windows"><meta property="article:published_time" content="2023-04-27T13:05:18+08:00"><meta property="article:modified_time" content="2023-04-27T00:00:00+00:00"><meta name=twitter:title content="Vue 项目 Nginx 生产环境部署与配置全指南"><meta name=twitter:description content="本文详细介绍了 Vue 项目构建后的 Nginx 部署流程，涵盖 Nginx 核心配置、前端路由模式、环境变量管理以及 Windows 环境下的常用操作命令。"><link rel="shortcut icon" href=/images/favicon.ico></head><body class=article-page><script>(function(){const e="StackColorScheme";localStorage.getItem(e)||localStorage.setItem(e,"auto")})()</script><script>(function(){const t="StackColorScheme",e=localStorage.getItem(t),n=window.matchMedia("(prefers-color-scheme: dark)").matches===!0;e=="dark"||e==="auto"&&n?document.documentElement.dataset.scheme="dark":document.documentElement.dataset.scheme="light"})()</script><div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky"><button class="hamburger hamburger--spin" type=button id=toggle-menu aria-label=切换菜单>
+<span class=hamburger-box><span class=hamburger-inner></span></span></button><header><figure class=site-avatar><a href=/><img src=/img/1_hu8b5a3db4a21c8e092ed8817bbbdf793a_61250_300x0_resize_q75_box.jpg width=300 height=300 class=site-logo loading=lazy alt=Avatar></a>
+<span class=emoji>🍥</span></figure><div class=site-meta><h1 class=site-name><a href=/>我的空间</a></h1><h2 class=site-description>常香玉&陈金鑫.</h2></div></header><ol class=social-menu><li><a href=https://github.com/CaiJimmy/hugo-theme-stack target=_blank title=GitHub><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentcolor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6.0 00-1.3-3.2 4.2 4.2.0 00-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3.0 00-6.2.0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2.0 00-.1 3.2A4.6 4.6.0 004 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a></li><li><a href=https://twitter.com target=_blank title=Twitter><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-twitter" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentcolor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M22 4.01c-1 .49-1.98.689-3 .99-1.121-1.265-2.783-1.335-4.38-.737S11.977 6.323 12 8v1c-3.245.083-6.135-1.395-8-4 0 0-4.182 7.433 4 11-1.872 1.247-3.739 2.088-6 2 3.308 1.803 6.913 2.423 10.034 1.517 3.58-1.04 6.522-3.723 7.651-7.742a13.84 13.84.0 00.497-3.753C20.18 7.773 21.692 5.25 22 4.009z"/></svg></a></li></ol><ol class=menu id=main-menu><li><a href=/><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentcolor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><polyline points="5 12 3 12 12 3 21 12 19 12"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/><path d="M9 21v-6a2 2 0 012-2h2a2 2 0 012 2v6"/></svg><span>主页</span></a></li><li><a href=/%E5%85%B3%E4%BA%8E/><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentcolor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/></svg><span>关于</span></a></li><li><a href=/archives/><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentcolor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><rect x="3" y="4" width="18" height="4" rx="2"/><path d="M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8"/><line x1="10" y1="12" x2="14" y2="12"/></svg><span>Archives</span></a></li><li><a href=/search/><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentcolor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><circle cx="10" cy="10" r="7"/><line x1="21" y1="21" x2="15" y2="15"/></svg><span>Search</span></a></li><li><a href=/links/><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentcolor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><path d="M10 14a3.5 3.5.0 005 0l4-4a3.5 3.5.0 00-5-5l-.5.5"/><path d="M14 10a3.5 3.5.0 00-5 0l-4 4a3.5 3.5.0 005 5l.5-.5"/></svg><span>Links</span></a></li><div class=menu-bottom-section><li id=i18n-switch><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-language" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentcolor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 5h7"/><path d="M9 3v2c0 4.418-2.239 8-5 8"/><path d="M5 9c-.003 2.144 2.952 3.908 6.7 4"/><path d="M12 20l4-9 4 9"/><path d="M19.1 18h-6.2"/></svg><select name=language onchange="window.location.href=this.selectedOptions[0].value"><option value=https://changxiangyu.cn/en/>English</option><option value=https://changxiangyu.cn/ selected>中文</option></select></li><li id=dark-mode-toggle><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentcolor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><circle cx="8" cy="12" r="2"/><rect x="2" y="6" width="20" height="12" rx="6"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentcolor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><circle cx="16" cy="12" r="2"/><rect x="2" y="6" width="20" height="12" rx="6"/></svg><span>暗色模式</span></li></div></ol></aside><main class="main full-width"><article class=main-article><header class=article-header><div class=article-details><header class=article-category><a href=/categories/%E8%BF%90%E7%BB%B4%E9%83%A8%E7%BD%B2/>运维部署</a>
+<a href=/categories/vue/>Vue</a></header><div class=article-title-wrapper><h2 class=article-title><a href=/p/vue-%E9%A1%B9%E7%9B%AE-nginx-%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E9%83%A8%E7%BD%B2%E4%B8%8E%E9%85%8D%E7%BD%AE%E5%85%A8%E6%8C%87%E5%8D%97/>Vue 项目 Nginx 生产环境部署与配置全指南</a></h2><h3 class=article-subtitle>本文详细介绍了 Vue 项目构建后的 Nginx 部署流程，涵盖 Nginx 核心配置、前端路由模式、环境变量管理以及 Windows 环境下的常用操作命令。</h3></div><footer class=article-time><div><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentcolor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><path d="M11.795 21H5a2 2 0 01-2-2V7a2 2 0 012-2h12a2 2 0 012 2v4"/><circle cx="18" cy="18" r="4"/><path d="M15 3v4"/><path d="M7 3v4"/><path d="M3 11h16"/><path d="M18 16.496V18l1 1"/></svg><time class=article-time--published>Apr 27, 2023</time></div><div><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentcolor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg><time class=article-time--reading>阅读时长: 3 分钟</time></div></footer></div></header><section class=article-content><h2 id=概述>概述</h2><p>本文档旨在介绍 Vue 项目（包括 Vue CLI、Vite 及 UniApp H5）构建完成后，如何使用 Nginx 进行生产环境的部署与配置。内容涵盖 Nginx 的核心配置、前端路由与路径设置、环境变量管理以及在 Windows 环境下的特殊操作指南。</p><h2 id=1-前置要求>1. 前置要求</h2><p>在开始部署前，请确保满足以下条件：</p><ul><li><strong>构建完成</strong>：Vue 项目已完成开发，并通过流水线或本地构建命令打包生成了静态资源（通常为 <code>dist</code> 目录）。</li><li><strong>环境准备</strong>：服务器已安装 Nginx。</li><li><strong>文件部署</strong>：构建好的静态文件已上传至服务器指定目录。</li></ul><hr><h2 id=2-nginx-核心配置>2. Nginx 核心配置</h2><p>以下是一个标准的 Nginx <code>server</code> 配置块，适用于单页应用（SPA）的部署。</p><h3 id=配置文件示例-nginxconf>配置文件示例 (<code>nginx.conf</code>)</h3><div class=highlight><div class=chroma><table class=lntable><tr><td class=lntd><pre tabindex=0 class=chroma><code><span class=lnt> 1
+</span><span class=lnt> 2
+</span><span class=lnt> 3
+</span><span class=lnt> 4
+</span><span class=lnt> 5
+</span><span class=lnt> 6
+</span><span class=lnt> 7
+</span><span class=lnt> 8
+</span><span class=lnt> 9
+</span><span class=lnt>10
+</span><span class=lnt>11
+</span><span class=lnt>12
+</span><span class=lnt>13
+</span><span class=lnt>14
+</span><span class=lnt>15
+</span><span class=lnt>16
+</span><span class=lnt>17
+</span><span class=lnt>18
+</span><span class=lnt>19
+</span><span class=lnt>20
+</span><span class=lnt>21
+</span><span class=lnt>22
+</span><span class=lnt>23
+</span><span class=lnt>24
+</span><span class=lnt>25
+</span><span class=lnt>26
+</span><span class=lnt>27
+</span><span class=lnt>28
+</span><span class=lnt>29
+</span><span class=lnt>30
+</span><span class=lnt>31
+</span><span class=lnt>32
+</span><span class=lnt>33
+</span><span class=lnt>34
+</span><span class=lnt>35
+</span><span class=lnt>36
+</span><span class=lnt>37
+</span><span class=lnt>38
+</span><span class=lnt>39
+</span><span class=lnt>40
+</span><span class=lnt>41
+</span></code></pre></td><td class=lntd><pre tabindex=0 class=chroma><code class=language-nginx data-lang=nginx><span class=line><span class=cl><span class=k>server</span> <span class=p>{</span>
+</span></span><span class=line><span class=cl>    <span class=kn>listen</span>       <span class=mi>80</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>    <span class=kn>server_name</span>  <span class=s>test.wxy.cn</span><span class=p>;</span> <span class=c1># 请替换为实际域名
+</span></span></span><span class=line><span class=cl><span class=c1></span>
+</span></span><span class=line><span class=cl>    <span class=c1># 1. 开启 Gzip 压缩（优化加载速度）
+</span></span></span><span class=line><span class=cl><span class=c1></span>    <span class=kn>gzip</span> <span class=no>on</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>    <span class=kn>gzip_min_length</span> <span class=mi>1k</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>    <span class=kn>gzip_comp_level</span> <span class=mi>6</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>    <span class=kn>gzip_types</span> <span class=s>text/plain</span> <span class=s>text/css</span> <span class=s>text/javascript</span> <span class=s>application/json</span> <span class=s>application/javascript</span> <span class=s>application/xml+rss</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>    <span class=kn>gzip_vary</span> <span class=no>on</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>    <span class=kn>gzip_disable</span> <span class=s>&#34;MSIE</span> <span class=s>[1-6]\.&#34;</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=c1># 2. 前端静态资源托管
+</span></span></span><span class=line><span class=cl><span class=c1></span>    <span class=kn>location</span> <span class=s>/</span> <span class=p>{</span>
+</span></span><span class=line><span class=cl>        <span class=kn>root</span>   <span class=s>/usr/share/nginx/html</span><span class=p>;</span> <span class=c1># 静态资源存放路径
+</span></span></span><span class=line><span class=cl><span class=c1></span>        <span class=kn>index</span>  <span class=s>index.html</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>        <span class=c1># 核心配置：解决 History 模式路由刷新 404 问题
+</span></span></span><span class=line><span class=cl><span class=c1></span>        <span class=kn>try_files</span> <span class=nv>$uri</span> <span class=nv>$uri/</span> <span class=s>/index.html</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>    <span class=p>}</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=c1># 3. 接口反向代理配置
+</span></span></span><span class=line><span class=cl><span class=c1></span>    <span class=kn>location</span> <span class=s>/vpsmobileh5</span> <span class=p>{</span>
+</span></span><span class=line><span class=cl>        <span class=c1># 如果需要重写路径，可取消注释下面这行
+</span></span></span><span class=line><span class=cl><span class=c1></span>        <span class=c1># rewrite ^/vpsmobileh5(.*)$ \$1 break;
+</span></span></span><span class=line><span class=cl><span class=c1></span>        
+</span></span><span class=line><span class=cl>        <span class=c1># ⚠️ 注意：proxy_pass 结尾带 / 表示去除匹配路径
+</span></span></span><span class=line><span class=cl><span class=c1></span>        <span class=kn>proxy_pass</span>   <span class=s>http://172.168.50.77:16690/</span><span class=p>;</span> 
+</span></span><span class=line><span class=cl>        
+</span></span><span class=line><span class=cl>        <span class=kn>proxy_redirect</span>             <span class=no>off</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>        <span class=kn>proxy_set_header</span>           <span class=s>Host</span> <span class=nv>$host</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>        <span class=kn>proxy_set_header</span>           <span class=s>X-Real-IP</span> <span class=nv>$remote_addr</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>        <span class=kn>proxy_set_header</span>           <span class=s>X-Forwarded-For</span> <span class=nv>$proxy_add_x_forwarded_for</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>        
+</span></span><span class=line><span class=cl>        <span class=c1># 支持 WebSocket
+</span></span></span><span class=line><span class=cl><span class=c1></span>        <span class=kn>proxy_set_header</span> <span class=s>Upgrade</span> <span class=nv>$http_upgrade</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>        <span class=kn>proxy_set_header</span> <span class=s>Connection</span> <span class=s>&#34;upgrade&#34;</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>        
+</span></span><span class=line><span class=cl>        <span class=kn>client_max_body_size</span>       <span class=mi>200m</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>        <span class=kn>expires</span> <span class=mi>0</span><span class=p>;</span>
+</span></span><span class=line><span class=cl>    <span class=p>}</span>
+</span></span><span class=line><span class=cl><span class=p>}</span>
+</span></span></code></pre></td></tr></table></div></div><h3 id=-关键注意事项>⚠️ 关键注意事项</h3><ul><li><strong>proxy_pass 的斜杠</strong>：<ul><li><code>proxy_pass http://ip:port/;</code>（带斜杠）：会将 <code>/vpsmobileh5/api</code> 转发为 <code>/api</code>（去除了前缀）。</li><li><code>proxy_pass http://ip:port;</code>（不带斜杠）：会将 <code>/vpsmobileh5/api</code> 转发为 <code>/vpsmobileh5/api</code>（保留前缀）。</li></ul></li></ul><h2 id=3-前端项目配置详解>3. 前端项目配置详解</h2><p>为了配合 Nginx 部署，前端代码层面也需要进行相应的适配。</p><h3 id=31-路由模式与基础路径>3.1 路由模式与基础路径</h3><p>Vue Router 主要有两种模式：<code>hash</code> 和 <code>history</code>。</p><ul><li><strong>推荐配置</strong>：虽然 History 模式 URL 更美观，但若为了简化服务器配置或兼容性，<strong>Hash 模式</strong>通常更省心。</li><li><strong>路径配置</strong>：建议设置 <code>base</code> 为相对路径 <code>./</code>，使静态资源能自动适应部署的子目录。
+配置示例 (manifest.json 或 router 配置):</li></ul><div class=highlight><div class=chroma><table class=lntable><tr><td class=lntd><pre tabindex=0 class=chroma><code><span class=lnt>1
+</span><span class=lnt>2
+</span><span class=lnt>3
+</span><span class=lnt>4
+</span><span class=lnt>5
+</span><span class=lnt>6
+</span><span class=lnt>7
+</span><span class=lnt>8
+</span></code></pre></td><td class=lntd><pre tabindex=0 class=chroma><code class=language-fallback data-lang=fallback><span class=line><span class=cl>{
+</span></span><span class=line><span class=cl>  &#34;h5&#34; : {
+</span></span><span class=line><span class=cl>    &#34;router&#34; : {
+</span></span><span class=line><span class=cl>      &#34;mode&#34; : &#34;hash&#34;, 
+</span></span><span class=line><span class=cl>      &#34;base&#34;: &#34;./&#34; 
+</span></span><span class=line><span class=cl>    }
+</span></span><span class=line><span class=cl>  }
+</span></span><span class=line><span class=cl>}
+</span></span></code></pre></td></tr></table></div></div><p>资源引用规范：</p><ul><li>❌ 避免使用 <code>../../static/icon/logo.png</code> 这种跨层级相对路径。</li><li>✅ 推荐使用 <code>static/icon/logo.png</code> 或绝对路径，确保基于当前目录结构查找。</li></ul><h3 id=32-环境变量管理-api-基地址>3.2 环境变量管理 (API 基地址)</h3><p>根据构建工具的不同（Vite vs Webpack/Vue CLI），环境变量的处理方式有所区别。</p><p><strong>场景 A：Vite 项目 (Vue 3 / UniApp)</strong></p><ol><li>创建配置文件 <code>.env.production</code>:</li></ol><div class=highlight><div class=chroma><table class=lntable><tr><td class=lntd><pre tabindex=0 class=chroma><code><span class=lnt>1
+</span><span class=lnt>2
+</span><span class=lnt>3
+</span></code></pre></td><td class=lntd><pre tabindex=0 class=chroma><code class=language-fallback data-lang=fallback><span class=line><span class=cl>NODE_ENV=production
+</span></span><span class=line><span class=cl># 变量名必须以 VITE_ 开头
+</span></span><span class=line><span class=cl>VITE_BASE_URL=http://api.prod.com
+</span></span></code></pre></td></tr></table></div></div><ol start=2><li>代码中调用:</li></ol><div class=highlight><div class=chroma><table class=lntable><tr><td class=lntd><pre tabindex=0 class=chroma><code><span class=lnt>1
+</span><span class=lnt>2
+</span><span class=lnt>3
+</span><span class=lnt>4
+</span><span class=lnt>5
+</span></code></pre></td><td class=lntd><pre tabindex=0 class=chroma><code class=language-fallback data-lang=fallback><span class=line><span class=cl>console.log(&#39;当前环境&#39;, import.meta.env.MODE);
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>export const defaultUrl = import.meta.env.MODE === &#39;production&#39; 
+</span></span><span class=line><span class=cl>    ? import.meta.env.VITE_BASE_URL 
+</span></span><span class=line><span class=cl>    : &#39;http://172.168.50.73:6603&#39;;
+</span></span></code></pre></td></tr></table></div></div><p><strong>场景 B：Vue CLI 项目 (Vue 2)</strong></p><ol><li>创建配置文件 <code>.env.production</code>:</li></ol><div class=highlight><div class=chroma><table class=lntable><tr><td class=lntd><pre tabindex=0 class=chroma><code><span class=lnt>1
+</span><span class=lnt>2
+</span><span class=lnt>3
+</span></code></pre></td><td class=lntd><pre tabindex=0 class=chroma><code class=language-fallback data-lang=fallback><span class=line><span class=cl>NODE_ENV=production
+</span></span><span class=line><span class=cl># 变量名必须以 VUE_APP_ 开头
+</span></span><span class=line><span class=cl>VUE_APP_BASE_URL=http://api.prod.com
+</span></span></code></pre></td></tr></table></div></div><ol start=2><li>代码中调用:</li></ol><div class=highlight><div class=chroma><table class=lntable><tr><td class=lntd><pre tabindex=0 class=chroma><code><span class=lnt>1
+</span><span class=lnt>2
+</span><span class=lnt>3
+</span><span class=lnt>4
+</span><span class=lnt>5
+</span></code></pre></td><td class=lntd><pre tabindex=0 class=chroma><code class=language-fallback data-lang=fallback><span class=line><span class=cl>console.log(&#39;当前环境&#39;, process.env.NODE_ENV);
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>export const defaultUrl = process.env.NODE_ENV === &#39;production&#39; 
+</span></span><span class=line><span class=cl>    ? process.env.VUE_APP_BASE_URL 
+</span></span><span class=line><span class=cl>    : &#39;http://172.168.81.177:9001&#39;;
+</span></span></code></pre></td></tr></table></div></div><h3 id=33-构建公共路径-vite-config>3.3 构建公共路径 (Vite Config)</h3><p>在 <code>vite.config.js</code> 中配置 <code>base</code>，决定了 HTML 中引入 JS/CSS 的路径前缀。</p><div class=highlight><div class=chroma><table class=lntable><tr><td class=lntd><pre tabindex=0 class=chroma><code><span class=lnt> 1
+</span><span class=lnt> 2
+</span><span class=lnt> 3
+</span><span class=lnt> 4
+</span><span class=lnt> 5
+</span><span class=lnt> 6
+</span><span class=lnt> 7
+</span><span class=lnt> 8
+</span><span class=lnt> 9
+</span><span class=lnt>10
+</span></code></pre></td><td class=lntd><pre tabindex=0 class=chroma><code class=language-fallback data-lang=fallback><span class=line><span class=cl>import { defineConfig } from &#34;vite&#34;;
+</span></span><span class=line><span class=cl>import uni from &#34;@dcloudio/vite-plugin-uni&#34;;
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>export default defineConfig({
+</span></span><span class=line><span class=cl>  plugins: [uni()],
+</span></span><span class=line><span class=cl>  base: &#39;/&#39;, // 默认值，表示从根路径加载。如果部署在子目录，请修改此处
+</span></span><span class=line><span class=cl>  server: {
+</span></span><span class=line><span class=cl>    port: 9011,
+</span></span><span class=line><span class=cl>  }
+</span></span><span class=line><span class=cl>})
+</span></span></code></pre></td></tr></table></div></div><h2 id=4-windows-环境与-iis-混合部署指南>4. Windows 环境与 IIS 混合部署指南</h2><p>如果您的生产环境是 Windows Server，且涉及 IIS 与 Nginx 共存，请参考以下操作。</p><h3 id=41-部署结构建议>4.1 部署结构建议</h3><ol><li><strong>IIS 配置</strong>：新建网站，指向项目物理路径（如 <code>D:\WebSite\YKT</code>）。</li><li><strong>Nginx 配置</strong>：作为反向代理或静态服务器，配置文件位于 <code>D:\Nginx\nginx-1.15.6\conf\nginx.conf</code>。</li></ol><h3 id=42-nginx-常用命令-cmd>4.2 Nginx 常用命令 (CMD)</h3><p>请在 Nginx 安装目录（如 <code>D:\Nginx\nginx-1.15.6</code>）下打开 CMD 执行：</p><div class=table-wrapper><table><thead><tr><th style=text-align:left>操作</th><th style=text-align:left>命令</th><th style=text-align:left>说明</th></tr></thead><tbody><tr><td style=text-align:left><strong>启动</strong></td><td style=text-align:left><code>start nginx</code></td><td style=text-align:left>启动服务，在 Windows 下窗口闪退属正常现象（进程已在后台运行）。</td></tr><tr><td style=text-align:left><strong>重载</strong></td><td style=text-align:left><code>nginx -s reload</code></td><td style=text-align:left>修改 <code>nginx.conf</code> 后，无需重启，热加载新配置。</td></tr><tr><td style=text-align:left><strong>停止</strong></td><td style=text-align:left><code>nginx -s stop</code></td><td style=text-align:left>快速停止 Nginx 服务。</td></tr><tr><td style=text-align:left><strong>退出</strong></td><td style=text-align:left><code>nginx -s quit</code></td><td style=text-align:left>处理完当前请求后，优雅退出服务。</td></tr><tr><td style=text-align:left><strong>检测</strong></td><td style=text-align:left><code>nginx -t</code></td><td style=text-align:left><strong>强烈推荐</strong>。在重载前运行，用于检测配置文件语法是否正确。</td></tr></tbody></table></div><h3 id=43-排查端口占用>4.3 排查端口占用</h3><p>如果启动失败，通常是端口冲突导致。</p><div class=highlight><div class=chroma><table class=lntable><tr><td class=lntd><pre tabindex=0 class=chroma><code><span class=lnt>1
+</span><span class=lnt>2
+</span><span class=lnt>3
+</span><span class=lnt>4
+</span><span class=lnt>5
+</span></code></pre></td><td class=lntd><pre tabindex=0 class=chroma><code class=language-fallback data-lang=fallback><span class=line><span class=cl># 1. 查看占用 80 端口的进程 PID
+</span></span><span class=line><span class=cl>netstat -aon | findstr &#34;80&#34;
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl># 2. 根据 PID 查看是哪个程序 (假设 PID 为 2276)
+</span></span><span class=line><span class=cl>tasklist | findstr &#34;2276&#34;
+</span></span></code></pre></td></tr></table></div></div><h3 id=-windows-下的严重警告>⚠️ Windows 下的严重警告</h3><p><strong>不要使用记事本 (Notepad) 编辑</strong> <code>nginx.conf</code>！ 记事本保存时会自动添加 <strong>BOM (Byte Order Mark)</strong> 头，这会导致 Nginx 读取配置文件失败。 <strong>解决方案</strong>：请使用 VS Code、Notepad++ 或 Sublime Text 等专业编辑器。</p><h2 id=5-常见问题排查-faq>5. 常见问题排查 (FAQ)</h2><p>Q1: 部署后静态资源（JS/CSS）加载 404？</p><ul><li><p>原因：构建时的 <code>publicPath</code> (Vue CLI) 或 <code>base</code> (Vite) 配置与 Nginx 的部署目录不一致。</p></li><li><p>解决：如果部署在根目录，设置为 <code>/</code>；如果部署在 <code>/app/</code> 子目录，设置为 <code>/app/</code> 或 <code>./</code>。
+Q2: 环境变量不生效？</p></li><li><p>原因：前缀错误或文件未加载。</p></li><li><p>解决：</p><ul><li>Vite 必须用 <code>VITE_</code>开头。</li><li>Vue CLI 必须用 <code>VUE_APP_</code> 开头。</li><li>确保 <code>.env.production</code> 文件位于项目根目录。
+Q3: 刷新页面出现 404 错误？</li></ul></li><li><p>原因：使用了 History 路由模式，但 Nginx 未配置重定向。</p></li><li><p>解决：确保 Nginx 配置中包含 <code>try_files $uri $uri/ /index.html;</code>。</p></li></ul></section><footer class=article-footer><section class=article-tags><a href=/tags/nginx/>Nginx</a>
+<a href=/tags/vue.js/>Vue.js</a>
+<a href=/tags/vite/>Vite</a>
+<a href=/tags/windows/>Windows</a></section><section class=article-copyright><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentcolor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><circle cx="12" cy="12" r="9"/><path d="M14.5 9a3.5 4 0 100 6"/></svg><span>Licensed under CC BY-NC-SA 4.0</span></section><section class=article-lastmod><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentcolor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg><span>最后更新于 Apr 27, 2023 00:00 UTC</span></section></footer></article><div class=disqus-container><div id=disqus_thread></div><script type=application/javascript>window.disqus_config=function(){},function(){if(["localhost","127.0.0.1"].indexOf(window.location.hostname)!=-1){document.getElementById("disqus_thread").innerHTML="Disqus comments not available by default when the website is previewed locally.";return}var t=document,e=t.createElement("script");e.async=!0,e.src="//hugo-theme-stack.disqus.com/embed.js",e.setAttribute("data-timestamp",+new Date),(t.head||t.body).appendChild(e)}()</script><noscript>Please enable JavaScript to view the <a href=https://disqus.com/?ref_noscript>comments powered by Disqus.</a></noscript><a href=https://disqus.com class=dsq-brlink>comments powered by <span class=logo-disqus>Disqus</span></a></div><style>.disqus-container{background-color:var(--card-background);border-radius:var(--card-border-radius);box-shadow:var(--shadow-l1);padding:var(--card-padding)}</style><script>window.addEventListener("onColorSchemeChange",e=>{typeof DISQUS=="object"&&DISQUS.reset({reload:!0})})</script><footer class=site-footer><section class=copyright>&copy;
+2020 -
+2025 我的空间</section><section class=powerby>Built with <a href=https://gohugo.io/ target=_blank rel=noopener>Hugo</a><br>主题 <b><a href=https://github.com/CaiJimmy/hugo-theme-stack target=_blank rel=noopener data-version=3.13.0>Stack</a></b> 由 <a href=https://jimmycai.com target=_blank rel=noopener>Jimmy</a> 设计<br><a href=https://beian.miit.gov.cn/ target=_blank>粤ICP备19123935号</a></section></footer><div class=pswp tabindex=-1 role=dialog aria-hidden=true><div class=pswp__bg></div><div class=pswp__scroll-wrap><div class=pswp__container><div class=pswp__item></div><div class=pswp__item></div><div class=pswp__item></div></div><div class="pswp__ui pswp__ui--hidden"><div class=pswp__top-bar><div class=pswp__counter></div><button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
+<button class="pswp__button pswp__button--share" title=Share></button>
+<button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
+<button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button><div class=pswp__preloader><div class=pswp__preloader__icn><div class=pswp__preloader__cut><div class=pswp__preloader__donut></div></div></div></div></div><div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap"><div class=pswp__share-tooltip></div></div><button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)"></button>
+<button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)"></button><div class=pswp__caption><div class=pswp__caption__center></div></div></div></div></div><script src=https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.js integrity="sha256-ePwmChbbvXbsO02lbM3HoHbSHTHFAeChekF1xKJdleo=" crossorigin=anonymous defer></script><script src=https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe-ui-default.min.js integrity="sha256-UKkzOn/w1mBxRmLLGrSeyB4e1xbrp4xylgAWb3M42pU=" crossorigin=anonymous defer></script><link rel=stylesheet href=https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/default-skin/default-skin.min.css crossorigin=anonymous><link rel=stylesheet href=https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.css crossorigin=anonymous></main><aside class="sidebar right-sidebar sticky"><section class="widget archives"><div class=widget-icon><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentcolor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/><line x1="11" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="13" y2="20"/></svg></div><h2 class="widget-title section-title">目录</h2><div class=widget--toc><nav id=TableOfContents><ol><li><a href=#概述>概述</a></li><li><a href=#1-前置要求>1. 前置要求</a></li><li><a href=#2-nginx-核心配置>2. Nginx 核心配置</a><ol><li><a href=#配置文件示例-nginxconf>配置文件示例 (<code>nginx.conf</code>)</a></li><li><a href=#-关键注意事项>⚠️ 关键注意事项</a></li></ol></li><li><a href=#3-前端项目配置详解>3. 前端项目配置详解</a><ol><li><a href=#31-路由模式与基础路径>3.1 路由模式与基础路径</a></li><li><a href=#32-环境变量管理-api-基地址>3.2 环境变量管理 (API 基地址)</a></li><li><a href=#33-构建公共路径-vite-config>3.3 构建公共路径 (Vite Config)</a></li></ol></li><li><a href=#4-windows-环境与-iis-混合部署指南>4. Windows 环境与 IIS 混合部署指南</a><ol><li><a href=#41-部署结构建议>4.1 部署结构建议</a></li><li><a href=#42-nginx-常用命令-cmd>4.2 Nginx 常用命令 (CMD)</a></li><li><a href=#43-排查端口占用>4.3 排查端口占用</a></li><li><a href=#-windows-下的严重警告>⚠️ Windows 下的严重警告</a></li></ol></li><li><a href=#5-常见问题排查-faq>5. 常见问题排查 (FAQ)</a></li></ol></nav></div></section></aside></div><script src=https://cdn.jsdelivr.net/npm/node-vibrant@3.1.6/dist/vibrant.min.js integrity="sha256-awcR2jno4kI5X0zL8ex0vi2z+KMkF24hUW8WePSA9HM=" crossorigin=anonymous></script><script type=text/javascript src=/ts/main.js defer></script>
+<script>(function(){const e=document.createElement("link");e.href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap",e.type="text/css",e.rel="stylesheet",document.head.appendChild(e)})()</script></body></html>
